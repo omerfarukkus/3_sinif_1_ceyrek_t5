@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Sınıf 1. Çeyrek Testi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* YENİ TASARIM STİLLERİ */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #3a3a3a; /* Yeni koyu gri arka plan */
+            color: #ffffff; /* Ana metin rengi beyaz */
+        }
+
+        /* Başlangıç ve Bitiş ekranları için stil */
+        .screen {
+            background-color: #4a4a4a; /* Koyu tema için kutu rengi */
+            border: 1px solid #5a5a5a;
+            color: white;
+            border-radius: 20px;
+        }
+
+        /* YENİ: Soru Kutusu Stili */
+        #question-box {
+            background-color: #4a4a4a; /* Koyu tema için kutu rengi */
+            border: 1px solid #5a5a5a;
+            border-radius: 15px; /* Seçeneklerle aynı */
+            padding: 1.5rem; /* 24px, biraz daha geniş */
+            margin-bottom: 2rem; /* Seçeneklerle arayı aç */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Soru metni */
+        #question-text {
+            color: #ffffff;
+            font-size: 1.75rem; /* 28px */
+            line-height: 2.25rem; /* 36px */
+            font-weight: 700;
+            text-align: center;
+            min-height: 100px; /* Yüksekliği koru */
+            /* margin-bottom: 2rem;  Bu artık #question-box'ta */
+        }
+
+        /* Soru metni içindeki vurgulanan kelimeler (mavi kaldı) */
+        #question-text strong {
+            color: #64b4e8;
+        }
+
+        /* Yeni seçenek butonu stili */
+        .option-button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.125rem; /* 18px */
+            font-weight: 700;
+            color: white;
+            background-color: #4a4a4a;
+            border: 1px solid #5a5a5a;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .option-button:hover {
+            border-color: #777777;
+            transform: translateY(-2px);
+        }
+
+        /* Seçenek harf dairesi */
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            color: white;
+            margin-right: 1rem;
+            flex-shrink: 0; /* Küçülmesin */
+        }
+
+        /* Cevap durumları için stiller */
+        .correct {
+            background-color: #64e882 !important;
+            border-color: #64e882 !important;
+            color: #333 !important; /* Okunabilirlik için koyu metin */
+        }
+        .wrong {
+            background-color: #e86464 !important;
+            border-color: #e86464 !important;
+        }
+        
+        /* Tüm butonları tıklanamaz yap */
+        .disabled {
+            pointer-events: none;
+        }
+
+        /* Can göstergesi (Kalem) */
+        #lives-container {
+            font-size: 2rem; /* Kalemleri büyüt */
+            letter-spacing: 0.25em; /* Kalemler arasına boşluk */
+        }
+
+        /* Soru Sayacı (Yeni stil) */
+        #question-counter {
+            background-color: #666666;
+            color: white;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px; /* Tam yuvarlak kenar */
+        }
+
+        /* Geri bildirim modu */
+        #feedback-modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="app-container" class="w-full max-w-2xl mx-auto">
+
+        <!-- 1. Başlangıç Ekranı (Koyu Tema) -->
+        <div id="start-screen" class="screen w-full p-8 md:p-12 text-center shadow-lg">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4">3. Sınıf Değerlendirme Testi</h1>
+            <p class="text-lg md:text-xl mb-8 text-gray-300">Konuları tekrar etmeye hazır mısın? <br> 5 canın var, dikkatli ol!</p>
+            <button id="start-button" class="w-full md:w-1/2 bg-orange-500 text-white py-4 px-6 rounded-xl text-2xl font-bold shadow-lg transition-transform transform hover:scale-105">
+                Başla!
+            </button>
+        </div>
+
+        <!-- 2. Test Ekranı (Başlangıçta gizli) -->
+        <div id="quiz-screen" class="hidden w-full">
+            <!-- Üst Bilgi: Canlar ve Soru Sayacı -->
+            <header class="flex justify-between items-center mb-6 px-2">
+                <div id="lives-container">
+                    <!-- Canlar JS ile eklenecek -->
+                </div>
+                <div id="question-counter">
+                    Soru 1 / 25
+                </div>
+            </header>
+
+            <!-- Soru Kutusu (Artık çerçeveli) -->
+            <div id="question-box" class="w-full">
+                <p id="question-subject" class="text-sm font-bold text-gray-400 mb-2 uppercase text-center"></p>
+                <p id="question-text">
+                    <!-- Soru metni JS ile eklenecek -->
+                </p>
+            </div>
+
+            <!-- Seçenekler -->
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- Seçenek butonları JS ile eklenecek -->
+            </div>
+        </div>
+
+        <!-- 3. Bitiş Ekranı (Koyu Tema) -->
+        <div id="end-screen" class="hidden screen w-full p-8 md:p-12 text-center shadow-lg">
+            <h2 id="end-title" class="text-3xl md:text-4xl font-bold mb-4">Oyun Bitti!</h2>
+            <p id="final-score" class="text-2xl md:text-3xl mb-8 text-gray-200">Skorun: 0 / 25</p>
+            <button id="restart-button" class="w-full md:w-1/2 bg-blue-500 text-white py-4 px-6 rounded-xl text-2xl font-bold shadow-lg transition-transform transform hover:scale-105">
+                Tekrar Dene
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Geri Bildirim Modu (Doğru/Yanlış) -->
+    <div id="feedback-modal" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-75 text-white text-3xl font-bold px-12 py-8 rounded-2xl shadow-2xl opacity-0 scale-90">
+        <p id="feedback-text"></p>
+    </div>
+
+
+    <script>
+        // --- YENİ SORU BANKASI ---
+        const questions = [
+            // --- TÜRKÇE (Yeni 5 Soru) ---
+            {
+                subject: "Türkçe",
+                question: "Hangi cümlede <strong>sebep-sonuç</strong> ilişkisi vardır?",
+                options: ["Yağmur yağdığı için ıslandım.", "Yarın parka gideceğim.", "Ali top oynadı."],
+                answer: "Yağmur yağdığı için ıslandım."
+            },
+            {
+                subject: "Türkçe",
+                question: "Aşağıdaki kelimelerden hangisi <strong>sözlükte</strong> diğerlerinden <strong>sonra</strong> gelir?",
+                options: ["Kalem", "Kedi", "Kapı"],
+                answer: "Kedi"
+            },
+            {
+                subject: "Türkçe",
+                question: "'Sporcular' kelimesi kaç <strong>heceden</strong> oluşur?",
+                options: ["2", "3", "4"],
+                answer: "3"
+            },
+            {
+                subject: "Türkçe",
+                question: "Hangi cümlenin sonuna <strong>soru işareti (?)</strong> gelmelidir?",
+                options: ["Eyvah, kedi düştü", "Annem eve geldi mi", "Çok güzel bir resim"],
+                answer: "Annem eve geldi mi"
+            },
+            {
+                subject: "Türkçe",
+                question: "'İyi' kelimesinin <strong>zıt anlamlısı</strong> nedir?",
+                options: ["Güzel", "Kötü", "Çalışkan"],
+                answer: "Kötü"
+            },
+            // --- MATEMATİK (Yeni 5 Soru) ---
+            {
+                subject: "Matematik",
+                question: "<strong>6 onluk, 8 yüzlük, 3 birlikten</strong> oluşan sayı hangisidir?",
+                options: ["863", "683", "836"],
+                answer: "863"
+            },
+            {
+                subject: "Matematik",
+                question: "450 sayısı, hangi iki <strong>yüzlük</strong> arasındadır?",
+                options: ["300-400", "400-500", "500-600"],
+                answer: "400-500"
+            },
+            {
+                subject: "Matematik",
+                question: "Aşağıdaki sayılardan hangisi <strong>çift</strong> sayıdır?",
+                options: ["127", "309", "456"],
+                answer: "456"
+            },
+            {
+                subject: "Matematik",
+                question: "356 - 219 = ? <br> Bu çıkarma işleminin sonucu kaçtır?",
+                options: ["137", "147", "127"],
+                answer: "137"
+            },
+            {
+                subject: "Matematik",
+                question: "Bir fırıncı sabah 120, öğleden sonra 85 ekmek sattı. Fırıncı <strong>toplam</strong> kaç ekmek satmıştır?",
+                options: ["195", "205", "215"],
+                answer: "205"
+            },
+            // --- FEN BİLİMLERİ (Yeni 5 Soru) ---
+            {
+                subject: "Fen Bilimleri",
+                question: "Aşağıdakilerden hangisi Dünya'nın <strong>gözlemlenebilen</strong> katmanlarından <strong>değildir</strong>?",
+                options: ["Su Katmanı", "Çekirdek", "Kara Katmanı"],
+                answer: "Çekirdek"
+            },
+            {
+                subject: "Fen Bilimleri",
+                question: "Çok gürültülü ortamlar hangi <strong>duyu organımıza</strong> zarar verir?",
+                options: ["Göz", "Dil", "Kulak"],
+                answer: "Kulak"
+            },
+            {
+                subject: "Fen Bilimleri",
+                question: "Toprağın ve kayaların bulunduğu katman hangisidir?",
+                options: ["Hava Katmanı", "Su Katmanı", "Kara Katmanı"],
+                answer: "Kara Katmanı"
+            },
+            {
+                subject: "Fen Bilimleri",
+                question: "Kapıyı açmak için (kendimize doğru) hangi <strong>kuvveti</strong> uygularız?",
+                options: ["Çekme", "İtme", "Dönme"],
+                answer: "Çekme"
+            },
+            {
+                subject: "Fen Bilimleri",
+                question: "Duran topa vurduğumuzda top hangi <strong>hareketi</strong> yapar?",
+                options: ["Yavaşlama", "Hızlanma", "Durma"],
+                answer: "Hızlanma"
+            },
+            // --- HAYAT BİLGİSİ (Yeni 5 Soru) ---
+            {
+                subject: "Hayat Bilgisi",
+                question: "Arkadaşlarımızla konuşurken hangisini yapmak <strong>doğrudur</strong>?",
+                options: ["Sözünü kesmek", "Dinlemek", "Alay etmek"],
+                answer: "Dinlemek"
+            },
+            {
+                subject: "Hayat Bilgisi",
+                question: "Aşağıdakilerden hangisi temel <strong>ihtiyaç</strong> değil, <strong>istektir</strong>?",
+                options: ["Su içmek", "Barınmak", "Oyuncak araba"],
+                answer: "Oyuncak araba"
+            },
+            {
+                subject: "Hayat Bilgisi",
+                question: "Okulda uymamız gereken kurallara ne denir?",
+                options: ["Ev kuralları", "Okul kuralları", "Trafik kuralları"],
+                answer: "Okul kuralları"
+            },
+            {
+                subject: "Hayat Bilgisi",
+                question: "Güneş'in battığı yön hangisidir?",
+                options: ["Doğu", "Batı", "Kuzey"],
+                answer: "Batı"
+            },
+            {
+                subject: "Hayat Bilgisi",
+                question: "Hastalara bakan ve onları iyileştiren <strong>meslek</strong> hangisidir?",
+                options: ["Öğretmen", "Doktor", "Polis"],
+                answer: "Doktor"
+            },
+            // --- İNGİLİZCE (Yeni 5 Soru) ---
+            {
+                subject: "İngilizce",
+                question: "Birinden ayrılırken ne deriz?",
+                options: ["Good morning", "Hello", "Good bye"],
+                answer: "Good bye"
+            },
+            {
+                subject: "İngilizce",
+                question: "<strong>'Book'</strong> ne demektir?",
+                options: ["Kalem", "Kitap", "Defter"],
+                answer: "Kitap"
+            },
+            {
+                subject: "İngilizce",
+                question: "'How are you?' (Nasılsın?) sorusuna nasıl cevap <strong>verilmez</strong>?",
+                options: ["I'm fine.", "I'm sad.", "I'm a student."],
+                answer: "I'm a student."
+            },
+            {
+                subject: "İngilizce",
+                question: "<strong>'Father'</strong> kimdir?",
+                options: ["Anne", "Baba", "Kardeş"],
+                answer: "Baba"
+            },
+            {
+                subject: "İngilizce",
+                question: "İngilizce alfabede (Alphabet) olmayan harf hangisidir?",
+                options: ["W", "Q", "Ç"],
+                answer: "Ç"
+            }
+        ];
+
+
+        // --- DEĞİŞKENLER VE DOM REFERANSLARI ---
+        let currentQuestionIndex = 0;
+        let lives = 5;
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+
+        const livesContainer = document.getElementById('lives-container');
+        const questionCounter = document.getElementById('question-counter');
+        const questionSubject = document.getElementById('question-subject');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const endTitle = document.getElementById('end-title');
+        const finalScore = document.getElementById('final-score');
+
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackText = document.getElementById('feedback-text');
+
+        // --- TEMEL FONKSİYONLAR ---
+
+        // Oyunu Başlat
+        function startGame() {
+            // Durumu sıfırla
+            currentQuestionIndex = 0;
+            lives = 5;
+            score = 0;
+
+            // Ekranları ayarla
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            updateLives();
+            showQuestion();
+        }
+
+        // Canları Güncelle (Kalem Simgeleri)
+        function updateLives() {
+            livesContainer.innerHTML = ''; // Canları temizle
+            for (let i = 0; i < 5; i++) {
+                if (i < lives) {
+                    livesContainer.innerHTML += '✏️'; // Dolu can (kalem)
+                } else {
+                    livesContainer.innerHTML += '<span class="opacity-20">✏️</span>'; // Boş can (soluk kalem)
+                }
+            }
+        }
+
+        // Soruyu Göster
+        function showQuestion() {
+            // Seçenekleri tekrar tıklanabilir yap
+            optionsContainer.classList.remove('disabled');
+
+            const q = questions[currentQuestionIndex];
+
+            // Soru sayacını ve metnini güncelle
+            questionCounter.innerText = `Soru ${currentQuestionIndex + 1} / ${questions.length}`;
+            questionSubject.innerText = q.subject;
+            
+            // Sorudaki olası etiketleri korumak için innerHTML kullan
+            questionText.innerHTML = q.question;
+
+            // Seçenekleri temizle ve yeniden oluştur
+            optionsContainer.innerHTML = '';
+            
+            // Yeni tasarım için harf ve renkler
+            const letters = ['A', 'B', 'C'];
+            const letterColors = ['bg-orange-500', 'bg-blue-500', 'bg-red-500'];
+            
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                
+                // Butonun içeriğini yeni tasarıma göre oluştur
+                button.innerHTML = `
+                    <div class="option-letter ${letterColors[index % letterColors.length]}">
+                        ${letters[index]}
+                    </div>
+                    <span>${option}</span>
+                `;
+                
+                button.addEventListener('click', () => handleAnswerClick(option, q.answer, button));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Cevabı Kontrol Et
+        function handleAnswerClick(selectedOption, correctAnswer, buttonElement) {
+            // Cevap verildikten sonra tüm butonları kilitle
+            optionsContainer.classList.add('disabled');
+
+            if (selectedOption === correctAnswer) {
+                // --- Doğru Cevap ---
+                score++;
+                buttonElement.classList.add('correct');
+                showFeedback('Harika! Doğru!', 'correct');
+            } else {
+                // --- Yanlış Cevap ---
+                lives--;
+                updateLives();
+                buttonElement.classList.add('wrong');
+                
+                // Doğru cevabı da yeşil yap
+                const allButtons = optionsContainer.querySelectorAll('button');
+                allButtons.forEach(btn => {
+                    // span içindeki metni kontrol et (daha sağlam)
+                    const optionText = btn.querySelector('span').innerText;
+                    if (optionText === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                showFeedback('Yanlış! Bir can kaybettin.', 'wrong');
+            }
+
+            // Bir sonraki adıma geçmek için bekle
+            setTimeout(nextStep, 1500); // 1.5 saniye bekle
+        }
+
+        // Doğru/Yanlış Geri Bildirimi
+        function showFeedback(message, type) {
+            feedbackText.innerText = message;
+            feedbackModal.classList.remove('hidden');
+            
+            // Renkleri ayarla
+            if (type === 'correct') {
+                feedbackModal.style.backgroundColor = 'rgba(100, 232, 130, 0.85)'; // Yeşil
+            } else {
+                feedbackModal.style.backgroundColor = 'rgba(232, 100, 100, 0.85)'; // Kırmızı
+            }
+
+            // Animasyonu tetikle
+            setTimeout(() => {
+                feedbackModal.classList.add('opacity-100', 'scale-100');
+                feedbackModal.classList.remove('opacity-0', 'scale-90');
+            }, 10); // Küçük bir gecikme
+            
+            // Modu 1.2 saniye sonra gizle
+            setTimeout(() => {
+                feedbackModal.classList.add('opacity-0', 'scale-90');
+                feedbackModal.classList.remove('opacity-100', 'scale-100');
+                setTimeout(() => feedbackModal.classList.add('hidden'), 300); // animasyondan sonra
+            }, 1200);
+        }
+
+        // Sonraki Adım (Yeni Soru veya Oyun Sonu)
+        function nextStep() {
+            if (lives === 0) {
+                endGame(false); // Can bitti, oyunu bitir
+            } else if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(); // Sonraki soruya geç
+            } else {
+                endGame(true); // Tüm sorular bitti, oyunu bitir
+            }
+        }
+
+        // Oyunu Bitir
+        function endGame(isWinner) {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+
+            if (isWinner) {
+                endTitle.innerText = 'Tebrikler, Testi Bitirdin!';
+            } else {
+                endTitle.innerText = 'Oyun Bitti!';
+            }
+            finalScore.innerText = `Skorun: ${score} / ${questions.length}`;
+        }
+
+        // --- OLAY DİNLEYİCİLERİ ---
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', startGame);
+
+        // Başlangıçta canları göster
+        document.addEventListener('DOMContentLoaded', updateLives);
+
+    </script>
+</body>
+</html>
